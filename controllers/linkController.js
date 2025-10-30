@@ -144,11 +144,24 @@ export const getHistory = async (req, res) => {
     if (limit === "5") queryLimit = 5;
     else if (limit === "15") queryLimit = 15;
     else queryLimit = 0; 
+       const userLinks = await Link.find({ createdBy: req.user._id }).select("_id");
+        if (!userLinks || userLinks.length === 0) {
+      return res.status(200).json([]);
+    }
+   const linkIds = userLinks.map(link => link._id);
     const historyData = await History.find({userId: req.user._id})
       .sort({ createdAt: -1 }) 
       .limit(queryLimit || 0);
 
-    res.status(200).json(historyData);
+       const visitedHistory = await History.find({
+      linkId: { $in: linkIds },
+      action: "VISITED",
+    })
+      .sort({ createdAt: -1 })
+      .limit(queryLimit || 0)
+const combinedHistory = [...historyData, ...visitedHistory].sort((a, b) => b.createdAt - a.createdAt);
+
+    res.status(200).json(combinedHistory);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
