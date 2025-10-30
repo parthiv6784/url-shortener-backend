@@ -2,6 +2,7 @@ import Link from "../models/link.js";
 import { generateShortId } from "../uniqulink.js/generateShortId.js";
 import History from "../models/history.js";
 import { sendEmail } from "../service/email.js";
+import QRCode from "qrcode";
 
 
 export const createLink = async (req, res) => {
@@ -152,4 +153,35 @@ export const getHistory = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+export const generateQrCodeForLink = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const link = await Link.findById({_id: id});
+    if (!link) {
+      return res.status(404).json({ message: "Link not found" });
+    }
+    const backendUrl = `${process.env.BACKEND_URL || "http://localhost:5000/api"}/${link.shortId}`;
+    const qrCodeDataUrl = await QRCode.toDataURL(backendUrl, {
+      type: "image/png",
+      width: 100,
+      margin: 1,
+      color: {
+        dark: "#000000",
+        light: "#ffffff",
+      },
+    });
+    link.qrCode = qrCodeDataUrl;
+    console.log(link,"link with qr code");
+    await link.save();
+    res.status(200).json({
+      message: "QR code generated successfully",
+      redirectUrl: backendUrl,
+      qrCode: qrCodeDataUrl,
+    });
+  } catch (error) {
+    console.error("Error generating QR code:", error);
+    res.status(500).json({ message: "Internal server error", error: error.message });
+  }
+};
+
 

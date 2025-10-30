@@ -5,7 +5,8 @@ import {
   getLinks,
   updateLink,
   deleteLink,
-  getHistory
+  getHistory,
+  generateQrCodeForLink
 } from "../controllers/linkController.js";
 import { protect } from "../middalware/auth.js";
 

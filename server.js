@@ -6,6 +6,8 @@ import { errorHandler } from "./middalware/errorHandler.js";
 import linkRoutes from "./routes/linkRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import redirectRout from "./routes/redirectRoute.js";
+import grRoutes from "./routes/grRoutes.js";
+
 
 dotenv.config();
  await connectDB();
@@ -16,6 +18,7 @@ app.use(express.json());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/links", linkRoutes);
+app.use("/api/qr",grRoutes);
 app.use("/api",redirectRout);
 
 app.get("/", (req, res) => res.send("URL Shortener API Running"));
